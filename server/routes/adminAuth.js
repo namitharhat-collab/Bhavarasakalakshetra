@@ -6,7 +6,7 @@ const {
   revokeSession,
   changeAdminPassword,
 } = require('../services/authService');
-const { SESSION_COOKIE_NAME, requireAdminApi } = require('../middleware/auth');
+const { SESSION_COOKIE_NAME, parseCookies, requireAdminApi } = require('../middleware/auth');
 const { createRateLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
@@ -40,10 +40,9 @@ router.post('/login', loginLimiter, (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
-  const cookieHeader = req.headers.cookie || '';
-  const match = cookieHeader.split(';').map((s) => s.trim()).find((s) => s.startsWith(`${SESSION_COOKIE_NAME}=`));
-  if (match) {
-    const rawToken = decodeURIComponent(match.slice(SESSION_COOKIE_NAME.length + 1));
+  const cookies = parseCookies(req.headers.cookie);
+  const rawToken = cookies[SESSION_COOKIE_NAME];
+  if (rawToken) {
     revokeSession(rawToken);
   }
 

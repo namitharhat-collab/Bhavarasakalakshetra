@@ -25,6 +25,5 @@ module.exports = {
   ROOT_DIR,
   PORT: Number(process.env.PORT || 4173),
   NODE_ENV: process.env.NODE_ENV || 'development',
-  SESSION_SECRET: process.env.SESSION_SECRET || 'dev-fallback-change-in-env',
   DB_PATH: process.env.DB_PATH || path.join(ROOT_DIR, 'data', 'bhavarasa.db'),
 };

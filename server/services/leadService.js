@@ -12,8 +12,6 @@ const LEAD_STATUSES = [
   'Invalid',
 ];
 
-const CLOSED_STATUSES = new Set(['Converted', 'Not Interested', 'Lost', 'Invalid']);
-
 const SOURCE_TYPES = [
   'Website Enquiry',
   'Landing Page',
@@ -525,7 +523,6 @@ function updateSettings(updates) {
 
 module.exports = {
   LEAD_STATUSES,
-  CLOSED_STATUSES,
   SOURCE_TYPES,
   createLead,
   listLeads,

@@ -204,31 +204,18 @@
   /* ------------------------------------------------------------------------
      6. Query Prefill on Admissions Form
      ------------------------------------------------------------------------ */
+  const applySelectPrefill = (selectId, value) => {
+    if (!value) return;
+    const selectEl = document.getElementById(selectId);
+    if (!selectEl) return;
+    const target = value.toLowerCase();
+    const matched = Array.from(selectEl.options).find((opt) => opt.value.toLowerCase() === target);
+    if (matched) selectEl.value = matched.value;
+  };
+
   const params = new URLSearchParams(window.location.search);
-  const prefillProgram = params.get('program');
-  const prefillFormat = params.get('format');
-
-  if (prefillProgram) {
-    const progSelect = document.getElementById('preferred-program');
-    if (progSelect) {
-      Array.from(progSelect.options).forEach((opt) => {
-        if (opt.value.toLowerCase() === prefillProgram.toLowerCase()) {
-          progSelect.value = opt.value;
-        }
-      });
-    }
-  }
-
-  if (prefillFormat) {
-    const formatSelect = document.getElementById('learning-format');
-    if (formatSelect) {
-      Array.from(formatSelect.options).forEach((opt) => {
-        if (opt.value.toLowerCase() === prefillFormat.toLowerCase()) {
-          formatSelect.value = opt.value;
-        }
-      });
-    }
-  }
+  applySelectPrefill('preferred-program', params.get('program'));
+  applySelectPrefill('learning-format', params.get('format'));
 
   /* ------------------------------------------------------------------------
      7. Real Database-Backed Form Submission (/api/leads)
