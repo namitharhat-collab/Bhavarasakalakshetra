@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | Bhavarasa Kalakshetra</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/media/logo-bhavarasa.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="login-brand">
+      <img src="/media/logo-bhavarasa.png" alt="Bhavarasa Kalakshetra logo" width="640" height="522">
+      <p>Administration Portal</p>
+    </div>
+
+    <div class="login-body">
+      <h1>Sign In</h1>
+      <p class="login-subtitle">Access enquiries, follow-ups, and institutional settings.</p>
+
+      <div id="login-error" class="admin-alert admin-alert--error" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="admin-field">
+          <label for="login-identifier">Email or Username</label>
+          <input id="login-identifier" class="admin-input" name="identifier" type="text" required autocomplete="username" placeholder="Enter your admin email or username">
+        </div>
+
+        <div class="admin-field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input id="login-password" class="admin-input" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+            <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button id="login-submit" class="abtn abtn--primary abtn--full" type="submit" style="margin-top: 0.5rem;">
+          Sign In to Dashboard
+        </button>
+      </form>
+
+      <p style="margin: 1.25rem 0 0; text-align: center; font-size: 0.84rem; color: var(--admin-muted);">
+        <a href="/" style="color: var(--admin-burgundy); font-weight: 700;">&larr; Return to Public Website</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('login-form');
+      const identifierInput = document.getElementById('login-identifier');
+      const passwordInput = document.getElementById('login-password');
+      const toggleBtn = document.getElementById('toggle-password');
+      const errorBox = document.getElementById('login-error');
+      const submitBtn = document.getElementById('login-submit');
+
+      toggleBtn.addEventListener('click', () => {
+        const showing = passwordInput.type === 'text';
+        passwordInput.type = showing ? 'password' : 'text';
+        toggleBtn.textContent = showing ? 'Show' : 'Hide';
+        toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.classList.remove('is-visible');
+        errorBox.textContent = '';
+
+        const identifier = identifierInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!identifier || !password) {
+          errorBox.textContent = 'Please enter both email/username and password.';
+          errorBox.classList.add('is-visible');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            errorBox.textContent = data.error || 'Sign in failed.';
+            errorBox.classList.add('is-visible');
+            return;
+          }
+          window.location.href = '/admin';
+        } catch {
+          errorBox.textContent = 'Network error while signing in. Please try again.';
+          errorBox.classList.add('is-visible');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In to Dashboard';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

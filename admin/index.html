@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Bhavarasa Kalakshetra</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/media/logo-bhavarasa.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Modular Sidebar -->
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+      <div class="sidebar-brand">
+        <img src="/media/logo-bhavarasa.png" alt="Bhavarasa Kalakshetra" width="640" height="522">
+        <span class="sidebar-brand-text">Lead Portal</span>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="sidebar-link is-active" type="button" data-view="dashboard">Dashboard</button>
+        <button class="sidebar-link" type="button" data-view="enquiries">Website Enquiries</button>
+        <button class="sidebar-link" type="button" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <strong id="admin-user-name">Administrator</strong>
+          <span id="admin-user-email"></span>
+        </div>
+        <button id="logout-btn" class="abtn abtn--outline abtn--full" type="button" style="background: rgba(255,255,255,0.08); color: #F8F4EB; border-color: rgba(194,154,85,0.35);">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-label="Toggle sidebar">&#9776;</button>
+          <h1 id="topbar-title" class="topbar-title">Dashboard</h1>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <a class="abtn abtn--outline abtn--sm" href="/" target="_blank" rel="noopener noreferrer">View Public Site</a>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard">
+          <div class="stats-grid" id="dashboard-stats">
+            <div class="stat-card"><div class="stat-label">Total Enquiries</div><div class="stat-value" data-stat="total">0</div></div>
+            <div class="stat-card"><div class="stat-label">New Leads</div><div class="stat-value" data-stat="newLeads">0</div></div>
+            <div class="stat-card"><div class="stat-label">Contacted Leads</div><div class="stat-value" data-stat="contacted">0</div></div>
+            <div class="stat-card"><div class="stat-label">Follow-up Leads</div><div class="stat-value" data-stat="followUp">0</div></div>
+            <div class="stat-card"><div class="stat-label">Interested Leads</div><div class="stat-value" data-stat="interested">0</div></div>
+            <div class="stat-card"><div class="stat-label">Converted Leads</div><div class="stat-value" data-stat="converted">0</div></div>
+          </div>
+
+          <div class="panel-grid-2" style="margin-top: 1.25rem;">
+            <!-- Follow-up Tracker -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Follow-ups &amp; Overdue Alerts</h2>
+                <button class="abtn abtn--outline abtn--sm" type="button" id="go-followups-btn">View All Enquiries</button>
+              </div>
+              <div class="panel-body">
+                <div id="followup-alerts" class="followup-list"></div>
+              </div>
+            </div>
+
+            <!-- Programme Breakdown (only shown when real records exist) -->
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Enquiries by Programme</h2>
+              </div>
+              <div class="panel-body" id="program-breakdown"></div>
+            </div>
+          </div>
+
+          <!-- Recent Leads -->
+          <div class="panel" style="margin-top: 1.25rem;">
+            <div class="panel-header">
+              <h2>Recent Enquiries</h2>
+              <button class="abtn abtn--primary abtn--sm" type="button" id="go-enquiries-btn">Manage All Leads</button>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Lead ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Programme</th>
+                    <th>Format</th>
+                    <th>Status</th>
+                    <th>Enquiry Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-leads-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: WEBSITE ENQUIRIES -->
+        <section id="view-enquiries" hidden>
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Website Enquiries</h2>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+                <button id="export-csv-btn" class="abtn abtn--primary abtn--sm" type="button">Export Filtered CSV</button>
+                <button id="reset-filters-btn" class="abtn abtn--outline abtn--sm" type="button">Reset Filters</button>
+              </div>
+            </div>
+
+            <div class="filters-bar">
+              <input id="filter-search" class="admin-input" type="search" placeholder="Search name, phone, email, or Lead ID...">
+              <select id="filter-status" class="admin-select" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+              </select>
+              <select id="filter-program" class="admin-select" aria-label="Filter by programme">
+                <option value="all">All Programmes</option>
+                <option value="Bharatanatyam">Bharatanatyam</option>
+                <option value="Mohiniyattam">Mohiniyattam</option>
+                <option value="Kuchipudi">Kuchipudi</option>
+                <option value="Semi-Classical Dance">Semi-Classical Dance</option>
+                <option value="Abhinaya Training">Abhinaya Training</option>
+                <option value="Guidance Requested">Guidance Requested</option>
+              </select>
+              <select id="filter-followup" class="admin-select" aria-label="Filter by follow-up">
+                <option value="all">All Follow-ups</option>
+                <option value="overdue">Overdue Follow-ups</option>
+                <option value="pending">Pending Follow-ups</option>
+              </select>
+              <select id="filter-sort" class="admin-select" aria-label="Sort leads">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+              <button id="apply-filters-btn" class="abtn abtn--outline" type="button">Apply</button>
+            </div>
+
+            <div class="filters-row-2">
+              <label for="filter-date-from">From:</label>
+              <input id="filter-date-from" class="admin-input" type="date" style="width: auto;">
+              <label for="filter-date-to">To:</label>
+              <input id="filter-date-to" class="admin-input" type="date" style="width: auto;">
+              <label for="filter-source">Source:</label>
+              <select id="filter-source" class="admin-select" style="width: auto;">
+                <option value="all">All Sources</option>
+              </select>
+            </div>
+
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Lead ID</th>
+                    <th>Name</th>
+                    <th>Phone Number</th>
+                    <th>Email</th>
+                    <th>Age</th>
+                    <th>Preferred Programme</th>
+                    <th>Format</th>
+                    <th>Enquiry Date</th>
+                    <th>Lead Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="leads-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <span id="pagination-info">0 enquiries</span>
+              <div style="display: flex; gap: 0.5rem;">
+                <button id="prev-page-btn" class="abtn abtn--outline abtn--sm" type="button">Previous</button>
+                <button id="next-page-btn" class="abtn abtn--outline abtn--sm" type="button">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SETTINGS -->
+        <section id="view-settings" hidden>
+          <div class="panel-grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Institution Settings</h2>
+              </div>
+              <div class="panel-body">
+                <div id="settings-alert" class="admin-alert" role="status"></div>
+                <form id="settings-form">
+                  <div class="admin-field">
+                    <label for="set-inst-name">Institution Name</label>
+                    <input id="set-inst-name" class="admin-input" name="institutionName" type="text" required>
+                  </div>
+                  <div class="admin-field">
+                    <label for="set-phone">Contact Phone / WhatsApp</label>
+                    <input id="set-phone" class="admin-input" name="contactPhone" type="text" required>
+                  </div>
+                  <div class="admin-field">
+                    <label for="set-location">Address</label>
+                    <textarea id="set-location" class="admin-textarea" name="location" rows="7" required></textarea>
+                  </div>
+                  <div class="admin-field">
+                    <label for="set-default-sort">Default Enquiries Sort</label>
+                    <select id="set-default-sort" class="admin-select" name="defaultLeadSort">
+                      <option value="newest">Newest First</option>
+                      <option value="oldest">Oldest First</option>
+                    </select>
+                  </div>
+                  <button class="abtn abtn--primary" type="submit">Save Settings</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Change Admin Password</h2>
+              </div>
+              <div class="panel-body">
+                <div id="password-alert" class="admin-alert" role="status"></div>
+                <form id="password-form">
+                  <div class="admin-field">
+                    <label for="cur-password">Current Password</label>
+                    <input id="cur-password" class="admin-input" name="currentPassword" type="password" required>
+                  </div>
+                  <div class="admin-field">
+                    <label for="new-password">New Password (min 8 chars)</label>
+                    <input id="new-password" class="admin-input" name="newPassword" type="password" minlength="8" required>
+                  </div>
+                  <div class="admin-field">
+                    <label for="confirm-password">Confirm New Password</label>
+                    <input id="confirm-password" class="admin-input" name="confirmPassword" type="password" minlength="8" required>
+                  </div>
+                  <button class="abtn abtn--primary" type="submit">Update Password</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Lead Details Drawer -->
+  <div id="lead-drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-lead-title">
+    <div class="lead-drawer">
+      <div class="drawer-header">
+        <div>
+          <span id="drawer-lead-id" class="lead-id-code"></span>
+          <h2 id="drawer-lead-title">Lead Details</h2>
+        </div>
+        <button id="drawer-close-btn" class="abtn abtn--outline abtn--sm" type="button">Close &times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div id="drawer-alert" class="admin-alert" role="status"></div>
+
+        <!-- Quick Contact Actions -->
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+          <a id="drawer-call-link" class="abtn abtn--outline abtn--sm" href="#">Call Student</a>
+          <a id="drawer-whatsapp-link" class="abtn abtn--primary abtn--sm" href="#" target="_blank" rel="noopener noreferrer">Open WhatsApp Chat</a>
+        </div>
+
+        <form id="lead-detail-form">
+          <div class="detail-grid-2">
+            <div class="admin-field">
+              <label for="dl-student-name">Student Name</label>
+              <input id="dl-student-name" class="admin-input" name="studentName" type="text" required>
+            </div>
+            <div class="admin-field">
+              <label for="dl-parent-name">Parent Name</label>
+              <input id="dl-parent-name" class="admin-input" name="parentName" type="text">
+            </div>
+            <div class="admin-field">
+              <label for="dl-phone">Phone Number</label>
+              <input id="dl-phone" class="admin-input" name="phone" type="text" required>
+            </div>
+            <div class="admin-field">
+              <label for="dl-email">Email Address</label>
+              <input id="dl-email" class="admin-input" name="email" type="email" required>
+            </div>
+            <div class="admin-field">
+              <label for="dl-age">Age</label>
+              <input id="dl-age" class="admin-input" name="age" type="number" min="3" max="99">
+            </div>
+            <div class="admin-field">
+              <label for="dl-program">Preferred Programme</label>
+              <input id="dl-program" class="admin-input" name="preferredProgram" type="text" required>
+            </div>
+            <div class="admin-field">
+              <label for="dl-format">Preferred Format</label>
+              <input id="dl-format" class="admin-input" name="preferredFormat" type="text" required>
+            </div>
+            <div class="admin-field">
+              <label for="dl-experience">Previous Experience</label>
+              <input id="dl-experience" class="admin-input" name="previousExperience" type="text">
+            </div>
+          </div>
+
+          <div class="detail-box" style="margin-bottom: 1rem;">
+            <div class="detail-label">Student Message &amp; Source</div>
+            <p id="dl-message" style="margin: 0.25rem 0 0.45rem;"></p>
+            <small id="dl-meta" style="color: var(--admin-muted);"></small>
+          </div>
+
+          <div class="detail-grid-2">
+            <div class="admin-field">
+              <label for="dl-status">Lead Status</label>
+              <select id="dl-status" class="admin-select" name="leadStatus"></select>
+            </div>
+            <div class="admin-field">
+              <label for="dl-followup-date">Follow-up Date</label>
+              <input id="dl-followup-date" class="admin-input" name="followUpDate" type="date">
+            </div>
+          </div>
+
+          <div class="admin-field">
+            <label for="dl-followup-notes">Follow-up Notes (Private)</label>
+            <textarea id="dl-followup-notes" class="admin-textarea" name="followUpNotes" rows="2" placeholder="Next call agenda or reminder..."></textarea>
+          </div>
+
+          <div class="admin-field">
+            <label for="dl-admin-notes">Internal Admin Notes (Private)</label>
+            <textarea id="dl-admin-notes" class="admin-textarea" name="adminNotes" rows="3" placeholder="Private notes visible only to Bhavarasa admins..."></textarea>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1rem;">
+            <button class="abtn abtn--primary" type="submit">Save Changes</button>
+            <button id="dl-delete-btn" class="abtn abtn--danger" type="button">Delete Lead</button>
+          </div>
+        </form>
+
+        <div>
+          <div class="detail-label" style="margin-bottom: 0.5rem;">Activity History</div>
+          <ul id="dl-activities" class="activity-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js" defer></script>
+</body>
+</html>

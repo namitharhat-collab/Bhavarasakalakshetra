@@ -1,0 +1,14 @@
+{
+  "name": "bhavarasa-kalakshetra",
+  "version": "2.0.0",
+  "description": "Bhavarasa Kalakshetra public website and modular Lead Management & Admin system",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "setup-admin": "node server/scripts/setupAdmin.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
